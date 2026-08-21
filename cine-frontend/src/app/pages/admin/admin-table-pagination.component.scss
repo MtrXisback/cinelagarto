@@ -1,0 +1,148 @@
+:host {
+  display: block;
+}
+
+.table-pagination {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+  padding: 0.9rem 1.25rem;
+  background: linear-gradient(180deg, var(--bg-soft) 0%, rgba(245, 245, 240, 0.65) 100%);
+  border-bottom: 1px solid var(--border-light);
+
+  &--bottom {
+    border-bottom: none;
+    border-top: 1px solid var(--border-light);
+    background: linear-gradient(0deg, var(--bg-soft) 0%, rgba(245, 245, 240, 0.5) 100%);
+  }
+}
+
+.table-pagination__info {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  min-width: 0;
+}
+
+.table-pagination__range {
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+  letter-spacing: 0.01em;
+
+  strong {
+    font-variant-numeric: tabular-nums;
+    color: var(--text);
+    font-weight: 700;
+  }
+}
+
+.table-pagination__label {
+  font-size: 0.72rem;
+  font-weight: 500;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.table-pagination__controls {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.3rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  box-shadow: var(--shadow-sm);
+}
+
+.table-pagination__btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  min-width: 2.35rem;
+  height: 2.35rem;
+  padding: 0 0.85rem;
+  background: transparent;
+  border: none;
+  border-radius: 999px;
+  font-family: var(--font);
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition:
+    background 0.2s ease,
+    color 0.2s ease,
+    transform 0.15s ease;
+
+  &:hover:not(:disabled) {
+    background: var(--bg-muted);
+    color: var(--text);
+  }
+
+  &:active:not(:disabled) {
+    transform: scale(0.97);
+  }
+
+  &:disabled {
+    opacity: 0.38;
+    cursor: not-allowed;
+  }
+
+  &--icon {
+    min-width: 2.35rem;
+    padding: 0;
+    font-size: 1rem;
+    line-height: 1;
+  }
+}
+
+.table-pagination__page {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 6.5rem;
+  padding: 0 0.65rem;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  text-align: center;
+  white-space: nowrap;
+  border-left: 1px solid var(--border-light);
+  border-right: 1px solid var(--border-light);
+
+  strong {
+    font-family: var(--font-display);
+    font-size: 1.05rem;
+    font-weight: 400;
+    color: var(--text);
+    margin: 0 0.2rem;
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+@media (max-width: 640px) {
+  .table-pagination {
+    flex-direction: column;
+    align-items: stretch;
+    text-align: center;
+  }
+
+  .table-pagination__info {
+    align-items: center;
+  }
+
+  .table-pagination__controls {
+    justify-content: center;
+    width: 100%;
+  }
+
+  .table-pagination__page {
+    flex: 1;
+    min-width: 0;
+  }
+}

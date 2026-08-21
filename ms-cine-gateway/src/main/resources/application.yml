@@ -1,0 +1,63 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: ms-cine-gateway
+  cloud:
+    gateway:
+      server:
+        webflux:
+          discovery:
+            locator:
+              enabled: true
+              lower-case-service-id: true
+          routes:
+            - id: route-peliculas
+              uri: lb://ms-cine-pelicula
+              predicates:
+                - Path=/cine/peliculas/**
+
+            - id: route-cines
+              uri: lb://ms-cine-infrestructura
+              predicates:
+                - Path=/cine/cines/**
+
+            - id: route-salas
+              uri: lb://ms-cine-infrestructura
+              predicates:
+                - Path=/cine/salas/**
+
+            - id: route-asientos
+              uri: lb://ms-cine-infrestructura
+              predicates:
+                - Path=/cine/asientos/**
+
+            - id: route-funciones
+              uri: lb://ms-cine-funciones
+              predicates:
+                - Path=/cine/funciones/**
+
+            - id: route-reservas
+              uri: lb://ms-cine-reservas
+              predicates:
+                - Path=/cine/reservas/**
+
+            - id: route-usuarios
+              uri: lb://ms-cine-usuarios
+              predicates:
+                - Path=/cine/usuarios/**
+
+eureka:
+  client:
+    service-url:
+      defaultZone: http://localhost:8761/eureka/
+  instance:
+    prefer-ip-address: true
+
+jwt:
+  secret: ${JWT_SECRET:CineDswDevSecretKey2026SecureStringParaFirmaJwt123}
+
+logging:
+  level:
+    org.springframework.cloud.gateway: DEBUG

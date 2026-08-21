@@ -1,0 +1,21 @@
+# Build genérico para microservicios Spring Boot (Maven multi-stage).
+# Uso: docker build --build-arg SERVICE_DIR=ms-cine-gateway -f docker/Dockerfile.spring .
+
+FROM maven:3.9-eclipse-temurin-17 AS build
+ARG SERVICE_DIR
+WORKDIR /build
+COPY ${SERVICE_DIR}/pom.xml .
+COPY ${SERVICE_DIR}/src ./src
+RUN mvn -q package -DskipTests
+
+FROM eclipse-temurin:17-jre-jammy
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends curl \
+    && rm -rf /var/lib/apt/lists/*
+WORKDIR /app
+COPY --from=build /build/target/ ./target/
+RUN set -eux; \
+    jar="$(ls target/*.jar | grep -v 'original' | head -1)"; \
+    cp "$jar" app.jar; \
+    rm -rf target
+ENTRYPOINT ["java", "-jar", "app.jar"]

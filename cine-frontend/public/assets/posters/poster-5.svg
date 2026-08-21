@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 600" fill="none">
+  <rect width="400" height="600" fill="#61735A"/>
+  <g fill="#ECE6D8">
+    <rect x="16" y="40" width="10" height="14" rx="2"/><rect x="16" y="76" width="10" height="14" rx="2"/>
+    <rect x="16" y="112" width="10" height="14" rx="2"/><rect x="16" y="148" width="10" height="14" rx="2"/>
+    <rect x="374" y="40" width="10" height="14" rx="2"/><rect x="374" y="76" width="10" height="14" rx="2"/>
+    <rect x="374" y="112" width="10" height="14" rx="2"/><rect x="374" y="148" width="10" height="14" rx="2"/>
+  </g>
+  <text x="200" y="62" text-anchor="middle" fill="#ECE6D8" font-family="'Courier New',monospace" font-size="13" letter-spacing="5" opacity="0.85">SIDERAL · CINEMATECA</text>
+  <line x1="60" y1="84" x2="340" y2="84" stroke="#ECE6D8" stroke-width="1" opacity="0.4"/>
+  <text x="200" y="370" text-anchor="middle" fill="#ECE6D8" font-family="Georgia,'Times New Roman',serif" font-size="240" font-weight="600">L</text>
+  <line x1="60" y1="470" x2="340" y2="470" stroke="#ECE6D8" stroke-width="1" opacity="0.4"/>
+  <text x="200" y="506" text-anchor="middle" fill="#ECE6D8" font-family="Georgia,serif" font-style="italic" font-size="22" opacity="0.92">Comedia</text>
+  <text x="60" y="556" fill="#ECE6D8" font-family="'Courier New',monospace" font-size="13" letter-spacing="2" opacity="0.8">N.º 005</text>
+  <text x="340" y="556" text-anchor="end" fill="#ECE6D8" font-family="'Courier New',monospace" font-size="13" letter-spacing="2" opacity="0.8">35MM</text>
+</svg>

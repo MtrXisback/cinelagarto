@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" fill="none">
+  <rect width="120" height="120" rx="24" fill="#E8F5EF"/>
+  <rect x="4" y="4" width="112" height="112" rx="20" stroke="#2D6A4F" stroke-width="2" stroke-dasharray="6 4"/>
+  <ellipse cx="60" cy="62" rx="34" ry="28" fill="#3D8B6E"/>
+  <ellipse cx="60" cy="68" rx="22" ry="16" fill="#52A87F"/>
+  <circle cx="48" cy="54" r="5" fill="#fff"/>
+  <circle cx="72" cy="54" r="5" fill="#fff"/>
+  <circle cx="49" cy="55" r="2.5" fill="#1B3A6B"/>
+  <circle cx="73" cy="55" r="2.5" fill="#1B3A6B"/>
+  <path d="M52 66 Q60 72 68 66" stroke="#1B3A6B" stroke-width="2" stroke-linecap="round" fill="none"/>
+  <path d="M86 58 C96 50 104 56 98 66 C94 72 86 70 84 64" fill="#3D8B6E"/>
+  <circle cx="94" cy="58" r="3" fill="#D4A017"/>
+  <path d="M26 58 C16 50 8 56 14 66 C18 72 26 70 28 64" fill="#3D8B6E"/>
+  <rect x="44" y="78" width="32" height="18" rx="4" fill="#1B3A6B"/>
+  <rect x="48" y="82" width="24" height="10" rx="2" fill="#D4A017"/>
+  <text x="60" y="108" text-anchor="middle" font-family="Arial,sans-serif" font-size="8" font-weight="700" fill="#2D6A4F">CINE LAGARTO</text>
+</svg>

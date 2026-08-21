@@ -1,0 +1,272 @@
+# Cine Lagarto — despliegue completo con Docker Compose
+# Uso: cp .env.example .env && docker compose up -d --build
+
+name: cine-lagarto
+
+x-spring-env: &spring-env
+  SPRING_PROFILES_ACTIVE: ${SPRING_PROFILES_ACTIVE:-prod}
+  JWT_SECRET: ${JWT_SECRET:-CineDswProdSecret2026CambiaEsteValor}
+  EUREKA_CLIENT_SERVICE_URL_DEFAULTZONE: http://ms-cine-discovery:8761/eureka/
+  SPRING_DATASOURCE_USERNAME: root
+  SPRING_DATASOURCE_PASSWORD: ${MYSQL_ROOT_PASSWORD:-mysql}
+
+x-spring-build: &spring-build
+  context: .
+  dockerfile: docker/Dockerfile.spring
+
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: cine-mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-mysql}
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./docker/mysql/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "mysqladmin",
+          "ping",
+          "-h",
+          "127.0.0.1",
+          "-uroot",
+          "-p${MYSQL_ROOT_PASSWORD:-mysql}"
+        ]
+      interval: 5s
+      timeout: 5s
+      retries: 24
+      start_period: 40s
+    networks:
+      - cine-net
+
+  ms-cine-discovery:
+    build:
+      <<: *spring-build
+      args:
+        SERVICE_DIR: ms-cine-discovery
+    container_name: cine-discovery
+    restart: unless-stopped
+    environment:
+      <<: *spring-env
+      EUREKA_INSTANCE_HOSTNAME: ms-cine-discovery
+    depends_on:
+      mysql:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sf http://localhost:8761/ >/dev/null || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 45s
+    networks:
+      - cine-net
+
+  ms-cine-pelicula:
+    build:
+      <<: *spring-build
+      args:
+        SERVICE_DIR: ms-cine-pelicula
+    container_name: cine-pelicula
+    restart: unless-stopped
+    environment:
+      <<: *spring-env
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/cine_pelicula_db?createDatabaseIfNotExist=true
+    depends_on:
+      mysql:
+        condition: service_healthy
+      ms-cine-discovery:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sf http://localhost:8081/cine/peliculas >/dev/null || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 18
+      start_period: 90s
+    networks:
+      - cine-net
+
+  ms-cine-infrestructura:
+    build:
+      <<: *spring-build
+      args:
+        SERVICE_DIR: ms-cine-infrestructura
+    container_name: cine-infraestructura
+    restart: unless-stopped
+    environment:
+      <<: *spring-env
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/cine_db?createDatabaseIfNotExist=true
+    depends_on:
+      mysql:
+        condition: service_healthy
+      ms-cine-discovery:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sf http://localhost:8082/cine/cines >/dev/null || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 18
+      start_period: 90s
+    networks:
+      - cine-net
+
+  ms-cine-funciones:
+    build:
+      <<: *spring-build
+      args:
+        SERVICE_DIR: ms-cine-funciones
+    container_name: cine-funciones
+    restart: unless-stopped
+    environment:
+      <<: *spring-env
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/cine_funciones_db?createDatabaseIfNotExist=true
+      SEED_PELICULA_SERVICE_URL: http://ms-cine-pelicula:8081
+      SEED_INFRA_SERVICE_URL: http://ms-cine-infrestructura:8082
+      SEED_FUNCIONES_RESET_ON_STARTUP: "false"
+    depends_on:
+      mysql:
+        condition: service_healthy
+      ms-cine-discovery:
+        condition: service_healthy
+      ms-cine-pelicula:
+        condition: service_healthy
+      ms-cine-infrestructura:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sf http://localhost:8083/cine/funciones >/dev/null || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 18
+      start_period: 120s
+    networks:
+      - cine-net
+
+  ms-cine-reservas:
+    build:
+      <<: *spring-build
+      args:
+        SERVICE_DIR: ms-cine-reservas
+    container_name: cine-reservas
+    restart: unless-stopped
+    environment:
+      <<: *spring-env
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/cine_reservas_db?createDatabaseIfNotExist=true
+    depends_on:
+      mysql:
+        condition: service_healthy
+      ms-cine-discovery:
+        condition: service_healthy
+      ms-cine-funciones:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sf http://localhost:8084/cine/reservas >/dev/null || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 18
+      start_period: 120s
+    networks:
+      - cine-net
+
+  ms-cine-usuarios:
+    build:
+      <<: *spring-build
+      args:
+        SERVICE_DIR: ms-cine-usuarios
+    container_name: cine-usuarios
+    restart: unless-stopped
+    environment:
+      <<: *spring-env
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/cine_usuarios_db?createDatabaseIfNotExist=true
+    depends_on:
+      mysql:
+        condition: service_healthy
+      ms-cine-discovery:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sf http://localhost:8085/cine/usuarios >/dev/null || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 18
+      start_period: 90s
+    networks:
+      - cine-net
+
+  ms-cine-gateway:
+    build:
+      <<: *spring-build
+      args:
+        SERVICE_DIR: ms-cine-gateway
+    container_name: cine-gateway
+    restart: unless-stopped
+    environment:
+      <<: *spring-env
+      EUREKA_CLIENT_SERVICE_URL_DEFAULTZONE: http://ms-cine-discovery:8761/eureka/
+    depends_on:
+      ms-cine-discovery:
+        condition: service_healthy
+      ms-cine-pelicula:
+        condition: service_healthy
+      ms-cine-infrestructura:
+        condition: service_healthy
+      ms-cine-funciones:
+        condition: service_healthy
+      ms-cine-reservas:
+        condition: service_healthy
+      ms-cine-usuarios:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sf http://localhost:8080/cine/peliculas >/dev/null || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 18
+      start_period: 60s
+    networks:
+      - cine-net
+
+  nginx:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.frontend
+    container_name: cine-nginx
+    restart: unless-stopped
+    ports:
+      - "${HTTP_PORT:-80}:80"
+      - "${HTTPS_PORT:-443}:443"
+    volumes:
+      - certbot_www:/var/www/certbot
+      - certbot_conf:/etc/letsencrypt:ro
+      - ./docker/nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
+      - ./docker/nginx/ssl.conf:/etc/nginx/conf.d/ssl.conf:ro
+    depends_on:
+      ms-cine-gateway:
+        condition: service_healthy
+    networks:
+      - cine-net
+
+  certbot:
+    image: certbot/certbot:latest
+    container_name: cine-certbot
+    restart: unless-stopped
+    volumes:
+      - certbot_www:/var/www/certbot
+      - certbot_conf:/etc/letsencrypt
+    entrypoint: /bin/sh -c
+    command: >
+      "trap exit TERM;
+      while :; do
+        certbot renew --webroot -w /var/www/certbot --quiet;
+        sleep 12h & wait $${!};
+      done"
+    networks:
+      - cine-net
+
+networks:
+  cine-net:
+    driver: bridge
+
+volumes:
+  mysql_data:
+  certbot_www:
+  certbot_conf:
