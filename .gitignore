@@ -5,6 +5,8 @@
 *.log
 deploy/logs/
 deploy/pids/
+scripts/logs/
+scripts/pids/
 terminals/
 
 # Package & Build Files
